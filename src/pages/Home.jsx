@@ -1,3 +1,5 @@
+import ProductFetcher from "../components/ProductFetcher";
+import StoreData from "../components/StoreData";
 
 function Home(){
     return(
@@ -6,7 +8,8 @@ function Home(){
       <p>Your favorite online shopping destination.</p>
 
 
-    
+    {/* <ProductFetcher/> */}
+    <StoreData/>
         </div>
     );
 }
