@@ -22,7 +22,7 @@ function cartReducer(state, action) {
           ? {...item,quantity:item.quantity+ 1}
           : item);
     }
-     case  "Decrease_QUANTITY" :{
+     case  "DECREASE_QUANTITY" :{
         return state.map((item)=>
            item.id===action.productId
           ? {...item,quantity:item.quantity - 1}

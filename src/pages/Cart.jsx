@@ -1,75 +1,188 @@
 
-import { useContext } from "react";
+import { useCallback, useContext, useMemo } from "react";
 import { CartContext } from "../context/CartContext";
+
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Grid from "@mui/material/Grid";
+import Card from "@mui/material/Card";
+import CardMedia from "@mui/material/CardMedia";
+import CardContent from "@mui/material/CardContent";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
+
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 
 function Cart() {
   const { cartItems, dispatch } = useContext(CartContext);
 
-  function handleRemove(productId) {
+  const handleRemove = useCallback((productId) => {
     dispatch({
       type: "REMOVE_FROM_CART",
       productId: productId,
     });
-  }
+  }, [dispatch]);
 
-  function handleIncrease(productId) {
+  const handleIncrease = useCallback((productId) => {
     dispatch({
       type: "INCREASE_QUANTITY",
       productId: productId,
     });
-  }
+  }, [dispatch]);
 
-  function handleDecrease(productId) {
+  const handleDecrease = useCallback((productId) => {
     dispatch({
-      type: "Decrease_QUANTITY",
+      type: "DECREASE_QUANTITY",
       productId: productId,
     });
-  }
+  }, [dispatch]);
 
-  const totalPrice = cartItems.reduce(
-    (sum, product) => sum + product.price * product.quantity,
-    0
-  );
+  const totalPrice = useMemo(() => {
+    return cartItems.reduce(
+      (sum, product) => sum + product.price * product.quantity,
+      0
+    );
+  }, [cartItems]);
 
   return (
-    <div>
-      <h1>Shopping Cart</h1>
+    <Container maxWidth="lg" sx={{ py: 5 }}>
+      <Typography variant="h4" fontWeight="bold" sx={{ mb: 4 }}>
+        Shopping Cart
+      </Typography>
 
       {cartItems.length === 0 ? (
-        <p>Your cart is currently empty.</p>
+        <Box textAlign="center" sx={{ py: 8 }}>
+          <ShoppingCartIcon
+            sx={{ fontSize: 70, color: "text.secondary", mb: 2 }}
+          />
+
+          <Typography variant="h5" fontWeight="bold">
+            Your cart is empty
+          </Typography>
+
+          <Typography color="text.secondary" sx={{ mt: 1 }}>
+            Add some products to start shopping!
+          </Typography>
+        </Box>
       ) : (
-        <div>
-          {cartItems.map((product) => (
-            <div key={product.id}>
-              <img src={product.image} alt={product.name} />
-              <h3>{product.name}</h3>
-              <p>Price: {product.price} ETB</p>
-              <p>
-                Subtotal: {product.price * product.quantity} ETB
-              </p>
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={8}>
+            {cartItems.map((product) => (
+              <Card key={product.id} sx={{ mb: 3, borderRadius: 3 }}>
+                <Grid container alignItems="center" spacing={2}>
+                  <Grid item xs={12} sm={4}>
+                    <CardMedia
+                      component="img"
+                      image={product.image}
+                      alt={product.name}
+                      sx={{
+                        height: 180,
+                        objectFit: "contain",
+                        p: 2,
+                      }}
+                    />
+                  </Grid>
 
-              <div>
-                <button onClick={() => handleDecrease(product.id)}>
-                  -
-                </button>
+                  <Grid item xs={12} sm={8}>
+                    <CardContent>
+                      <Typography variant="h6" fontWeight="bold">
+                        {product.name}
+                      </Typography>
 
-                <span>{product.quantity}</span>
+                      <Typography color="primary" fontWeight="bold" sx={{ mt: 1 }}>
+                        {product.price} ETB
+                      </Typography>
 
-                <button onClick={() => handleIncrease(product.id)}>
-                  +
-                </button>
-              </div>
+                      <Typography color="text.secondary" sx={{ mt: 1 }}>
+                        Subtotal: {product.price * product.quantity} ETB
+                      </Typography>
 
-              <button onClick={() => handleRemove(product.id)}>
-                Remove
-              </button>
-            </div>
-          ))}
-        </div>
+                      <Box sx={{ display: "flex", alignItems: "center", mt: 2 }}>
+                        <IconButton
+                          color="error"
+                          onClick={() => handleDecrease(product.id)}
+                        >
+                          <RemoveIcon />
+                        </IconButton>
+
+                        <Typography fontWeight="bold" sx={{ mx: 2 }}>
+                          {product.quantity}
+                        </Typography>
+
+                        <IconButton
+                          color="primary"
+                          onClick={() => handleIncrease(product.id)}
+                        >
+                          <AddIcon />
+                        </IconButton>
+
+                        <Button
+                          variant="outlined"
+                          color="error"
+                          startIcon={<DeleteIcon />}
+                          onClick={() => handleRemove(product.id)}
+                          sx={{ ml: 2 }}
+                        >
+                          Remove
+                        </Button>
+                      </Box>
+                    </CardContent>
+                  </Grid>
+                </Grid>
+              </Card>
+            ))}
+          </Grid>
+
+          <Grid item xs={12} md={4}>
+            <Card sx={{ p: 3, borderRadius: 3 }}>
+              <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
+                Order Summary
+              </Typography>
+
+              <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Typography color="text.secondary">
+                  Total Items
+                </Typography>
+
+                <Typography fontWeight="bold">
+                  {cartItems.reduce(
+                    (sum, product) => sum + product.quantity,
+                    0
+                  )}
+                </Typography>
+              </Box>
+
+              <Divider sx={{ my: 2 }} />
+
+              <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Typography variant="h6" fontWeight="bold">
+                  Total Price
+                </Typography>
+
+                <Typography variant="h6" color="primary" fontWeight="bold">
+                  {totalPrice} ETB
+                </Typography>
+              </Box>
+
+              <Button
+                variant="contained"
+                color="success"
+                fullWidth
+                size="large"
+                sx={{ mt: 3 }}
+              >
+                Checkout
+              </Button>
+            </Card>
+          </Grid>
+        </Grid>
       )}
-
-      <h2>Total: {totalPrice} ETB</h2>
-    </div>
+    </Container>
   );
 }
 
