@@ -1,4 +1,3 @@
-
 import { useParams, useNavigate } from "react-router";
 import { useContext } from "react";
 
@@ -6,7 +5,7 @@ import { CartContext } from "../context/CartContext";
 import products from "../data/products";
 
 function ProductDetails() {
-  const { cartItems, setCartItems } = useContext(CartContext);
+  const { dispatch } = useContext(CartContext);
 
   const { productId } = useParams();
   const navigate = useNavigate();
@@ -20,21 +19,10 @@ function ProductDetails() {
   }
 
   function handleAddToCart() {
-    const existingProduct = cartItems.find(
-      (item) => item.id === product.id
-    );
-
-    if (existingProduct) {
-      const updatedCart = cartItems.map((item) =>
-        item.id === product.id
-          ? { ...item, quantity: (item.quantity || 1) + 1 }
-          : item
-      );
-
-      setCartItems(updatedCart);
-    } else {
-      setCartItems([...cartItems, { ...product, quantity: 1 }]);
-    }
+    dispatch({
+      type: "ADD_TO_CART",
+      product: product,
+    });
 
     navigate("/cart");
   }

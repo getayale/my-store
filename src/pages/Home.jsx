@@ -1,5 +1,6 @@
 import ProductFetcher from "../components/ProductFetcher";
 import StoreData from "../components/StoreData";
+import Counter from "./counter";
 
 function Home(){
     return(
@@ -9,7 +10,9 @@ function Home(){
 
 
     {/* <ProductFetcher/> */}
-    <StoreData/>
+    {/* <StoreData/> */}
+
+    <Counter/>
         </div>
     );
 }

@@ -3,36 +3,27 @@ import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
 
 function Cart() {
-  const { cartItems, setCartItems } = useContext(CartContext);
+  const { cartItems, dispatch } = useContext(CartContext);
 
   function handleRemove(productId) {
-    const updatedCart = cartItems.filter(
-      (product) => product.id !== productId
-    );
-
-    setCartItems(updatedCart);
+    dispatch({
+      type: "REMOVE_FROM_CART",
+      productId: productId,
+    });
   }
 
   function handleIncrease(productId) {
-    const updatedCart = cartItems.map((product) =>
-      product.id === productId
-        ? { ...product, quantity: product.quantity + 1 }
-        : product
-    );
-
-    setCartItems(updatedCart);
+    dispatch({
+      type: "INCREASE_QUANTITY",
+      productId: productId,
+    });
   }
 
   function handleDecrease(productId) {
-    const updatedCart = cartItems
-      .map((product) =>
-        product.id === productId
-          ? { ...product, quantity: product.quantity - 1 }
-          : product
-      )
-      .filter((product) => product.quantity > 0);
-
-    setCartItems(updatedCart);
+    dispatch({
+      type: "Decrease_QUANTITY",
+      productId: productId,
+    });
   }
 
   const totalPrice = cartItems.reduce(
